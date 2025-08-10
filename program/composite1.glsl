@@ -42,12 +42,12 @@ vec2 vlOffsets[4] = vec2[4](
 
 //Program//
 void main() {
-    vec4 color = texture2D(colortex0, texCoord.xy);
+    vec4 color = texture(colortex0, texCoord.xy);
 	
-	vec3 vl = texture2D(colortex1, texCoord.xy + vlOffsets[0] / vec2(viewWidth, viewHeight)).rgb;
-		 vl+= texture2D(colortex1, texCoord.xy + vlOffsets[1] / vec2(viewWidth, viewHeight)).rgb;
-		 vl+= texture2D(colortex1, texCoord.xy + vlOffsets[2] / vec2(viewWidth, viewHeight)).rgb;
-		 vl+= texture2D(colortex1, texCoord.xy + vlOffsets[3] / vec2(viewWidth, viewHeight)).rgb;
+	vec3 vl = texture(colortex1, texCoord.xy + vlOffsets[0] / vec2(viewWidth, viewHeight)).rgb;
+		 vl+= texture(colortex1, texCoord.xy + vlOffsets[1] / vec2(viewWidth, viewHeight)).rgb;
+		 vl+= texture(colortex1, texCoord.xy + vlOffsets[2] / vec2(viewWidth, viewHeight)).rgb;
+		 vl+= texture(colortex1, texCoord.xy + vlOffsets[3] / vec2(viewWidth, viewHeight)).rgb;
 		 vl *= vl; vl *= vl; vl *= 0.125;
 
 	color.rgb += vl;

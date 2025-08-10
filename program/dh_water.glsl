@@ -95,12 +95,12 @@ float GetWaterHeightMap(vec3 worldPos, vec2 offset) {
 
 	#if WATER_NORMALS_INTERNAL == 1
 	offset /= 256.0;
-	noiseA = texture2D(noisetex, (worldPos.xz - wind) / 256.0 + offset).g;
-	noiseB = texture2D(noisetex, (worldPos.xz + wind) / 48.0 + offset).g;
+	noiseA = texture(noisetex, (worldPos.xz - wind) / 256.0 + offset).g;
+	noiseB = texture(noisetex, (worldPos.xz + wind) / 48.0 + offset).g;
 	#elif WATER_NORMALS_INTERNAL == 2
 	offset /= 256.0;
-	noiseA = texture2D(noisetex, (worldPos.xz - wind) / 256.0 + offset).r;
-	noiseB = texture2D(noisetex, (worldPos.xz + wind) / 96.0 + offset).r;
+	noiseA = texture(noisetex, (worldPos.xz - wind) / 256.0 + offset).r;
+	noiseB = texture(noisetex, (worldPos.xz + wind) / 96.0 + offset).r;
 	noiseA *= noiseA; noiseB *= noiseB;
 	#endif
 	
@@ -177,7 +177,7 @@ vec3 GetWaterNormal(vec3 worldPos, vec3 viewPos, vec3 viewVector) {
 void main() {
 	vec3 screenPos = vec3(gl_FragCoord.xy / vec2(viewWidth, viewHeight), gl_FragCoord.z);
 
-	float opaqueDepth = texture2D(depthtex1, screenPos.xy).r;
+	float opaqueDepth = texture(depthtex1, screenPos.xy).r;
 	if (opaqueDepth < 1.0) discard;
 
     vec4 albedo = color;
@@ -233,7 +233,7 @@ void main() {
 		cloudMaxDistance = max(cloudMaxDistance, dhFarPlane);
 		#endif
 
-		float cloudViewLength = texture2D(gaux1, screenPos.xy).r * cloudMaxDistance;
+		float cloudViewLength = texture(gaux1, screenPos.xy).r * cloudMaxDistance;
 
 		cloudBlendOpacity = step(viewLength, cloudViewLength);
 
@@ -402,7 +402,7 @@ void main() {
 
 		#if WATER_FOG == 1
 		if((isEyeInWater == 0 && water > 0.5) || (isEyeInWater == 1 && water < 0.5)) {
-			float opaqueDepth = texture2D(depthtex1, screenPos.xy).r;
+			float opaqueDepth = texture(depthtex1, screenPos.xy).r;
 			vec3 opaqueScreenPos = vec3(gl_FragCoord.xy / vec2(viewWidth, viewHeight), opaqueDepth);
 			#ifdef TAA
 			vec3 opaqueViewPos = ToNDC(vec3(TAAJitter(opaqueScreenPos.xy, -0.5), opaqueScreenPos.z));

@@ -1,13 +1,13 @@
 #ifdef OVERWORLD
 
 float CloudSampleBasePerlin(vec2 coord) {
-	float noiseBase = texture2D(noisetex, coord).r;
+	float noiseBase = texture(noisetex, coord).r;
 
 	return noiseBase;
 }
 
 float CloudSampleBaseWorley(vec2 coord) {
-	float noiseBase = texture2D(noisetex, coord).g;
+	float noiseBase = texture(noisetex, coord).g;
 	noiseBase = pow(1.0 - noiseBase, 2.0) * 0.5 + 0.25;
 
 	return noiseBase;
@@ -26,10 +26,10 @@ float CloudSampleBaseBlocky(vec2 coord) {
 
 	coord.xy = (flr + frc + 0.5) / noiseRes;
 
-	float noiseBase = texture2D(noisetex, coord).a;
+	float noiseBase = texture(noisetex, coord).a;
 	noiseBase = (1.0 - noiseBase) * 4.0;
 
-	float noiseRain = texture2D(noisetex, coord + vec2(0.5,0.0)).a;
+	float noiseRain = texture(noisetex, coord + vec2(0.5,0.0)).a;
 	noiseRain = (1.0 - noiseRain) * 4.0 * smoothstep(0.0, 0.5, rainStrength);
 
 	noiseBase = min(noiseBase + noiseRain, 1.0);
@@ -41,8 +41,8 @@ float CloudSampleDetail(vec2 coord, float cloudGradient) {
 	float detailZ = floor(cloudGradient * float(CLOUD_THICKNESS)) * 0.04;
 	float detailFrac = fract(cloudGradient * float(CLOUD_THICKNESS));
 
-	float noiseDetailLow = texture2D(noisetex, coord.xy + detailZ).b;
-	float noiseDetailHigh = texture2D(noisetex, coord.xy + detailZ + 0.04).b;
+	float noiseDetailLow = texture(noisetex, coord.xy + detailZ).b;
+	float noiseDetailHigh = texture(noisetex, coord.xy + detailZ + 0.04).b;
 
 	float noiseDetail = mix(noiseDetailLow, noiseDetailHigh, detailFrac);
 
@@ -517,8 +517,8 @@ void DrawStars(inout vec3 color, vec3 viewPos) {
 #include "/lib/color/auroraColor.glsl"
 
 float AuroraSample(vec2 coord, vec2 wind, float VoU) {
-	float noise = texture2D(noisetex, coord * 0.0625  + wind * 0.25).b * 3.0;
-		  noise+= texture2D(noisetex, coord * 0.03125 + wind * 0.15).b * 3.0;
+	float noise = texture(noisetex, coord * 0.0625  + wind * 0.25).b * 3.0;
+		  noise+= texture(noisetex, coord * 0.03125 + wind * 0.15).b * 3.0;
 
 	noise = max(1.0 - 4.0 * (0.5 * VoU + 0.5) * abs(noise - 3.0), 0.0);
 
@@ -563,8 +563,8 @@ vec3 DrawAurora(vec3 viewPos, float dither, int samples) {
 			float noise = AuroraSample(coord, wind, VoU);
 			
 			if (noise > 0.0) {
-				noise *= texture2D(noisetex, coord * 0.125 + wind * 0.25).b;
-				noise *= 0.5 * texture2D(noisetex, coord + wind * 16.0).b + 0.75;
+				noise *= texture(noisetex, coord * 0.125 + wind * 0.25).b;
+				noise *= 0.5 * texture(noisetex, coord + wind * 16.0).b + 0.75;
 				noise = noise * noise * 3.0 * sampleStep;
 				noise *= max(sqrt(1.0 - length(planeCoord.xz) * 3.75), 0.0);
 

@@ -1,10 +1,10 @@
 float SampleFullLinearDepth(vec2 coord) {
-    float z = texture2D(depthtex0, coord).r;
+    float z = texture(depthtex0, coord).r;
     float linZ = GetLinearDepth(z, gbufferProjectionInverse);
 
     #ifdef DISTANT_HORIZONS
     if (z >= 1.0) {
-        z = texture2D(dhDepthTex0, coord).r;
+        z = texture(dhDepthTex0, coord).r;
         linZ = GetLinearDepth(z, dhProjectionInverse);
     }
     #endif
@@ -58,7 +58,7 @@ void Outline(vec3 color, vec3 viewPos, bool secondPass, out vec4 outerOutline, o
 
             #ifdef OUTLINE_OUTER_COLOR
             if(linSampleZ < (minLinZ + 0.01)) {
-                oOutlineColor = texture2D(colortex0, texCoord + offset).rgb;
+                oOutlineColor = texture(colortex0, texCoord + offset).rgb;
             }
             #endif
 

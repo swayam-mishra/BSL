@@ -146,13 +146,13 @@ float GetAmbientOcclusion(float z){
 	for(int i = 0; i < 4; i++){
 		vec2 sampleOffset = aoSampleOffsets[i] / vec2(viewWidth, viewHeight);
 		vec2 depthOffset = aoDepthOffsets[i] / vec2(viewWidth, viewHeight);
-		float samplez = GetLinearDepth(texture2D(depthtex0, texCoord + depthOffset).r, gbufferProjectionInverse);
+		float samplez = GetLinearDepth(texture(depthtex0, texCoord + depthOffset).r, gbufferProjectionInverse);
 		float wg = max(1.0 - 4.0 * abs(lz - samplez), 0.00001);
-		ao += texture2D(colortex4, texCoord + sampleOffset).r * wg;
+		ao += texture(colortex4, texCoord + sampleOffset).r * wg;
 		tw += wg;
 	}
 	ao /= tw;
-	if(tw < 0.0001) ao = texture2D(colortex4, texCoord).r;
+	if(tw < 0.0001) ao = texture(colortex4, texCoord).r;
 	
 	return pow(ao, AO_STRENGTH);
 }
@@ -170,13 +170,13 @@ float GetDHAmbientOcclusion(float dhZ){
 	for(int i = 0; i < 4; i++){
 		vec2 sampleOffset = aoSampleOffsets[i] / vec2(viewWidth, viewHeight);
 		vec2 depthOffset = aoDepthOffsets[i] / vec2(viewWidth, viewHeight);
-		float samplez = GetLinearDepth(texture2D(dhDepthTex0, texCoord + depthOffset).r, dhProjectionInverse);
+		float samplez = GetLinearDepth(texture(dhDepthTex0, texCoord + depthOffset).r, dhProjectionInverse);
 		float wg = max(1.0 - 4.0 * abs(lz - samplez), 0.00001);
-		ao += texture2D(colortex4, texCoord + sampleOffset).r * wg;
+		ao += texture(colortex4, texCoord + sampleOffset).r * wg;
 		tw += wg;
 	}
 	ao /= tw;
-	if(tw < 0.0001) ao = texture2D(colortex4, texCoord).r;
+	if(tw < 0.0001) ao = texture(colortex4, texCoord).r;
 	
 	return pow(ao, AO_STRENGTH + 1.0);
 }
@@ -186,7 +186,7 @@ float GetDHAmbientOcclusion(float dhZ){
 void GlowOutline(inout vec3 color){
 	for(int i = 0; i < 16; i++){
 		vec2 glowOffset = glowOffsets[i] / vec2(viewWidth, viewHeight);
-		float glowSample = texture2D(colortex3, texCoord.xy + glowOffset).b;
+		float glowSample = texture(colortex3, texCoord.xy + glowOffset).b;
 		if(glowSample < 0.5){
 			if(i < 4) color.rgb = vec3(0.0);
 			else color.rgb = vec3(0.5);
@@ -244,7 +244,7 @@ vec3 GetEndSkyColor(vec3 viewPos) {
 	}
 	vec2 skyUV = sky.xy * 2.0;
 	skyUV = (floor(skyUV * 512.0) + 0.5) / 512.0;
-	float noise = texture2D(noisetex, skyUV).b;
+	float noise = texture(noisetex, skyUV).b;
 	sky = vec3(1.0) * pow(noise * 0.3 + 0.35, 2.0);
 	sky *= sky;
 	sky *= endCol.rgb * 0.03;
@@ -254,12 +254,12 @@ vec3 GetEndSkyColor(vec3 viewPos) {
 
 //Program//
 void main() {
-    vec4 color = texture2D(colortex0, texCoord);
-	float z = texture2D(depthtex0, texCoord).r;
+    vec4 color = texture(colortex0, texCoord);
+	float z = texture(depthtex0, texCoord).r;
 	float rawZ = z;
 	
 	#ifdef DISTANT_HORIZONS
-	float dhZ = texture2D(dhDepthTex0, texCoord).r;
+	float dhZ = texture(dhDepthTex0, texCoord).r;
 	#endif
 
 	float dither = Bayer8(gl_FragCoord.xy);
@@ -475,7 +475,7 @@ void main() {
 	#endif
 
 	#if MC_VERSION >= 10900 && !defined IS_IRIS
-	float isGlowing = texture2D(colortex3, texCoord).b;
+	float isGlowing = texture(colortex3, texCoord).b;
 	if (isGlowing > 0.5) GlowOutline(color.rgb);
 	#endif
 

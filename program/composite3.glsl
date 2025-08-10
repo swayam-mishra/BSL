@@ -116,7 +116,7 @@ vec3 DepthOfField(vec3 color, float z, float handZ, float tempFocusDistance, out
 	#if DOF_FOCUS_MODE == 0
 	vec2 focusPoint = vec2(DOF_FOCUS_X, DOF_FOCUS_Y);
 
-	float centerDepth = texture2D(depthtex1, focusPoint).r;
+	float centerDepth = texture(depthtex1, focusPoint).r;
 	focusDistance = centerDepth;
 
 	float linFocus = GetLinearDepth(tempFocusDistance, gbufferProjectionInverse);
@@ -143,7 +143,7 @@ vec3 DepthOfField(vec3 color, float z, float handZ, float tempFocusDistance, out
 		for(int i = 0; i < 60; i++) {
 			vec2 offset = dofOffsets[i] * coc * 0.015 * fovScale * vec2(1.0 / aspectRatio, 1.0);
 			float lod = log2(viewHeight * aspectRatio * coc * fovScale / 320.0);
-			dof += texture2DLod(colortex0, texCoord + offset, lod).rgb;
+			dof += textureLod(colortex0, texCoord + offset, lod).rgb;
 		}
 		dof /= 60.0;
 	}
@@ -160,19 +160,19 @@ vec3 DepthOfField(vec3 color, float z, float handZ, float tempFocusDistance, out
 
 //Program//
 void main() {
-	vec3 color = texture2DLod(colortex0, texCoord, 0.0).rgb;
+	vec3 color = textureLod(colortex0, texCoord, 0.0).rgb;
 
-	float tempFocusDistance = 1.0 - pow(texture2D(colortex2, vec2(5.0 * pw, ph)).r, 2.0);
+	float tempFocusDistance = 1.0 - pow(texture(colortex2, vec2(5.0 * pw, ph)).r, 2.0);
 	float focusDistance = 0.0;
 
 	vec3 temporalColor = vec3(0.0);
 	#ifdef TAA
-	temporalColor = texture2D(colortex2, texCoord).gba;
+	temporalColor = texture(colortex2, texCoord).gba;
 	#endif
 	
 	#ifdef DOF
-	float z = texture2D(depthtex1, texCoord.xy).x;
-	float handZ = texture2D(depthtex2, texCoord.xy).x;
+	float z = texture(depthtex1, texCoord.xy).x;
+	float handZ = texture(depthtex2, texCoord.xy).x;
 
 	#ifdef OUTLINE_OUTER
 	DepthOutline(z, depthtex1);
@@ -185,7 +185,7 @@ void main() {
 	float temporalData = 0.0;
 	
 	if (texCoord.x < 4.0 * pw && texCoord.y < 2.0 * ph) {
-		temporalData = texture2D(colortex2, texCoord.xy).r;
+		temporalData = texture(colortex2, texCoord.xy).r;
 	}
 	
 	#ifdef DOF

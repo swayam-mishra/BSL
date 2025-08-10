@@ -14,19 +14,19 @@ float GetOutlineMask() {
 	for (int i = 0; i < sampleCount; i++) {
 		vec2 offset = vec2(pw, ph) * outlineOffsets[i];
         for (int j = 0; j < 2; j++){
-            float z0 = texture2D(depthtex0, texCoord + offset).r;
-            float z1 = texture2D(depthtex1, texCoord + offset).r;
+            float z0 = texture(depthtex0, texCoord + offset).r;
+            float z1 = texture(depthtex1, texCoord + offset).r;
 
             float linZ0 = GetLinearDepth(z0, gbufferProjectionInverse);
             float linZ1 = GetLinearDepth(z1, gbufferProjectionInverse);
 
             #ifdef DISTANT_HORIZONS
             if (z0 >= 1.0) {
-                z0 = texture2D(dhDepthTex0, texCoord + offset).r;
+                z0 = texture(dhDepthTex0, texCoord + offset).r;
                 linZ0 = GetLinearDepth(z0, dhProjectionInverse);
             }
             if (z1 >= 1.0) {
-                z1 = texture2D(dhDepthTex1, texCoord + offset).r;
+                z1 = texture(dhDepthTex1, texCoord + offset).r;
                 linZ1 = GetLinearDepth(z1, dhProjectionInverse);
             }
             #endif

@@ -149,7 +149,7 @@ float GetLuminance(vec3 color) {
 
 //Program//
 void main() {
-    vec4 albedo = texture2D(texture, texCoord) * color;
+    vec4 albedo = texture(texture, texCoord) * color;
 	vec3 newNormal = normal;
 	float smoothness = 0.0;
 
@@ -162,7 +162,7 @@ void main() {
 	#ifdef PARALLAX
 	if (skipParallax < 0.5) {
 		newCoord = GetParallaxCoord(texCoord, parallaxFade, surfaceDepth);
-		albedo = texture2DGradARB(texture, newCoord, dcdx, dcdy) * color;
+		albedo = textureGradARB(texture, newCoord, dcdx, dcdy) * color;
 	}
 	#endif
 

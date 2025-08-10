@@ -9,10 +9,10 @@ vec3 GetViewPos(vec3 screenPos) {
 }
 
 vec3 GetReconstructedNormal(float z, float linZ, vec3 viewPos) {
-	float eZ = texture2D(depthtex0, texCoord.xy + vec2(pw, 0.0)).r;
-	float wZ = texture2D(depthtex0, texCoord.xy - vec2(pw, 0.0)).r;
-	float nZ = texture2D(depthtex0, texCoord.xy + vec2(0.0, ph)).r;
-	float sZ = texture2D(depthtex0, texCoord.xy - vec2(0.0, ph)).r;
+	float eZ = texture(depthtex0, texCoord.xy + vec2(pw, 0.0)).r;
+	float wZ = texture(depthtex0, texCoord.xy - vec2(pw, 0.0)).r;
+	float nZ = texture(depthtex0, texCoord.xy + vec2(0.0, ph)).r;
+	float sZ = texture(depthtex0, texCoord.xy - vec2(0.0, ph)).r;
 
 	float eLinZ = GetLinearDepth(eZ, gbufferProjectionInverse);
 	float wLinZ = GetLinearDepth(wZ, gbufferProjectionInverse);
@@ -52,7 +52,7 @@ float AmbientOcclusion(float dither) {
 	float ao = 0.0;
 	float pointiness = 0.0;
 	
-	float z = texture2D(depthtex0, texCoord).r;
+	float z = texture(depthtex0, texCoord).r;
 	if(z >= 1.0) return 1.0;
 
 	bool new = texCoord.x > 0.5;
@@ -89,7 +89,7 @@ float AmbientOcclusion(float dither) {
 
 		for(int j = 0; j < 2; j++){
 			vec2 sampleCoord = texCoord + offset;
-			float sampleZ = texture2D(depthtex0, sampleCoord).r;
+			float sampleZ = texture(depthtex0, sampleCoord).r;
 			vec3 sampleViewPos = GetViewPos(vec3(sampleCoord, sampleZ));
 			vec3 difference = (sampleViewPos.xyz - viewPos.xyz) / (radius * currentStep * differenceScale);
 			float attenuation = clamp(1.0 + 0.5 / currentStep - 0.25 * length(difference), 0.0, 1.0);
@@ -118,7 +118,7 @@ float AmbientOcclusion(float dither) {
 		float angle = 0.0, dist = 0.0;
 
 		for(int i = 0; i < 2; i++){
-			float sampleDepth = GetLinearDepth(texture2D(depthtex0, texCoord + offset).r, gbufferProjectionInverse);
+			float sampleDepth = GetLinearDepth(texture(depthtex0, texCoord + offset).r, gbufferProjectionInverse);
 			float aoSample = (linZ - sampleDepth) * mult / currentStep;
 
 			angle += clamp(0.5 - aoSample, 0.0, 1.0);
@@ -149,10 +149,10 @@ vec3 GetDHViewPos(vec3 screenPos) {
 }
 
 vec3 GetDHReconstructedNormal(float z, float linZ, vec3 viewPos) {
-	float eZ = texture2D(dhDepthTex0, texCoord.xy + vec2(pw, 0.0)).r;
-	float wZ = texture2D(dhDepthTex0, texCoord.xy - vec2(pw, 0.0)).r;
-	float nZ = texture2D(dhDepthTex0, texCoord.xy + vec2(0.0, ph)).r;
-	float sZ = texture2D(dhDepthTex0, texCoord.xy - vec2(0.0, ph)).r;
+	float eZ = texture(dhDepthTex0, texCoord.xy + vec2(pw, 0.0)).r;
+	float wZ = texture(dhDepthTex0, texCoord.xy - vec2(pw, 0.0)).r;
+	float nZ = texture(dhDepthTex0, texCoord.xy + vec2(0.0, ph)).r;
+	float sZ = texture(dhDepthTex0, texCoord.xy - vec2(0.0, ph)).r;
 
 	float eLinZ = GetLinearDepth(eZ, dhProjectionInverse);
 	float wLinZ = GetLinearDepth(wZ, dhProjectionInverse);
@@ -192,7 +192,7 @@ float DHAmbientOcclusion(float dither) {
 	float ao = 0.0;
 	float pointiness = 0.0;
 	
-	float z = texture2D(dhDepthTex0, texCoord).r;
+	float z = texture(dhDepthTex0, texCoord).r;
 	if(z >= 1.0) return 1.0;
 
 	float linZ = GetLinearDepth(z, dhProjectionInverse);
@@ -226,7 +226,7 @@ float DHAmbientOcclusion(float dither) {
 
 		for(int j = 0; j < 2; j++){
 			vec2 sampleCoord = texCoord + offset;
-			float sampleZ = texture2D(dhDepthTex0, sampleCoord).r;
+			float sampleZ = texture(dhDepthTex0, sampleCoord).r;
 			vec3 sampleViewPos = GetDHViewPos(vec3(sampleCoord, sampleZ));
 			vec3 difference = (sampleViewPos.xyz - viewPos.xyz) / (radius * currentStep * differenceScale);
 			float attenuation = clamp(1.0 + 0.5 / currentStep - 0.25 * length(difference), 0.0, 1.0);
@@ -251,7 +251,7 @@ float DHAmbientOcclusion(float dither) {
 		float angle = 0.0, dist = 0.0;
 
 		for(int i = 0; i < 2; i++){
-			float sampleDepth = GetLinearDepth(texture2D(dhDepthTex0, texCoord + offset).r, dhProjectionInverse);
+			float sampleDepth = GetLinearDepth(texture(dhDepthTex0, texCoord + offset).r, dhProjectionInverse);
 			float aoSample = (linZ - sampleDepth) * mult / currentStep;
 
 			angle += clamp(0.5 - aoSample, 0.0, 1.0);

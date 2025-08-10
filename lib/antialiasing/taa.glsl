@@ -16,10 +16,10 @@ vec2 neighbourOffsets[8] = vec2[8](
 
 vec3 GetBlurredColor(vec2 view) {
 	float blurFactor = 0.1667;
-	vec3 color = texture2DLod(colortex1, texCoord + neighbourOffsets[4] * blurFactor / view, 0).rgb;
-		 color+= texture2DLod(colortex1, texCoord + neighbourOffsets[5] * blurFactor / view, 0).rgb;
-		 color+= texture2DLod(colortex1, texCoord + neighbourOffsets[6] * blurFactor / view, 0).rgb;
-		 color+= texture2DLod(colortex1, texCoord + neighbourOffsets[7] * blurFactor / view, 0).rgb;
+	vec3 color = textureLod(colortex1, texCoord + neighbourOffsets[4] * blurFactor / view, 0).rgb;
+		 color+= textureLod(colortex1, texCoord + neighbourOffsets[5] * blurFactor / view, 0).rgb;
+		 color+= textureLod(colortex1, texCoord + neighbourOffsets[6] * blurFactor / view, 0).rgb;
+		 color+= textureLod(colortex1, texCoord + neighbourOffsets[7] * blurFactor / view, 0).rgb;
 		 
 	color /= 4.0;
 
@@ -28,12 +28,12 @@ vec3 GetBlurredColor(vec2 view) {
 
 #ifdef TAA_SELECTIVE
 float GetSkipFlag(float depth, vec2 view) {
-	float skip = texture2D(colortex3, texCoord.xy).b;
+	float skip = texture(colortex3, texCoord.xy).b;
 	float skipDepth = depth;
 
 	for (int i = 0; i < 4; i++) {
-		float sampleDepth = texture2D(depthtex1, texCoord + neighbourOffsets[i + 4] / view).r;
-		float sampleSkip = texture2D(colortex3, texCoord + neighbourOffsets[i + 4] / view).b;
+		float sampleDepth = texture(depthtex1, texCoord + neighbourOffsets[i + 4] / view).r;
+		float sampleSkip = texture(colortex3, texCoord + neighbourOffsets[i + 4] / view).b;
 
 		skip = (sampleDepth < skipDepth && sampleSkip == 0) ? 0 : skip;
 		skipDepth = min(skipDepth, sampleDepth);
@@ -79,11 +79,11 @@ vec3 textureCatmullRom(sampler2D colortex, vec2 texcoord, vec2 view) {
 
     vec2 tc0 = (centerPosition - 1.0) / view;
     vec2 tc3 = (centerPosition + 2.0) / view;
-    vec4 color = vec4(texture2DLod(colortex, vec2(tc12.x, tc0.y ), 0).gba, 1.0) * (w12.x * w0.y ) +
-                 vec4(texture2DLod(colortex, vec2(tc0.x,  tc12.y), 0).gba, 1.0) * (w0.x  * w12.y) +
-                 vec4(texture2DLod(colortex, vec2(tc12.x, tc12.y), 0).gba, 1.0) * (w12.x * w12.y) +
-                 vec4(texture2DLod(colortex, vec2(tc3.x,  tc12.y), 0).gba, 1.0) * (w3.x  * w12.y) +
-                 vec4(texture2DLod(colortex, vec2(tc12.x, tc3.y ), 0).gba, 1.0) * (w12.x * w3.y );
+    vec4 color = vec4(textureLod(colortex, vec2(tc12.x, tc0.y ), 0).gba, 1.0) * (w12.x * w0.y ) +
+                 vec4(textureLod(colortex, vec2(tc0.x,  tc12.y), 0).gba, 1.0) * (w0.x  * w12.y) +
+                 vec4(textureLod(colortex, vec2(tc12.x, tc12.y), 0).gba, 1.0) * (w12.x * w12.y) +
+                 vec4(textureLod(colortex, vec2(tc3.x,  tc12.y), 0).gba, 1.0) * (w3.x  * w12.y) +
+                 vec4(textureLod(colortex, vec2(tc12.x, tc3.y ), 0).gba, 1.0) * (w12.x * w3.y );
     return color.rgb / color.a;
 }
 
@@ -121,7 +121,7 @@ vec3 NeighbourhoodClipping(vec3 color, vec3 tempColor, vec2 view) {
 
 	for(int i = 0; i < 8; i++) {
 		vec2 offset = neighbourOffsets[i] * view;
-		vec3 clr = texture2DLod(colortex1, texCoord + offset, 0.0).rgb;
+		vec3 clr = textureLod(colortex1, texCoord + offset, 0.0).rgb;
 
 		clr = RGBToYCoCg(clr);
 		minclr = min(minclr, clr); maxclr = max(maxclr, clr);
@@ -137,7 +137,7 @@ vec4 TemporalAA(inout vec3 color, float tempData) {
 	vec2 view = vec2(viewWidth, viewHeight);
 
 	vec3 blur = GetBlurredColor(view);
-	float depth = texture2D(depthtex1, texCoord).r;
+	float depth = texture(depthtex1, texCoord).r;
 
 	#ifdef TAA_SELECTIVE
 	float skip = GetSkipFlag(depth, view);

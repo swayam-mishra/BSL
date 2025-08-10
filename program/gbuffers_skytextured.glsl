@@ -63,7 +63,7 @@ float GetLuminance(vec3 color) {
 
 //Program//
 void main() {
-	vec4 albedo = texture2D(texture, texCoord);
+	vec4 albedo = texture(texture, texCoord);
 
 	#ifdef OVERWORLD
 	albedo *= color;

@@ -123,12 +123,12 @@ float GetWaterHeightMap(vec3 worldPos, vec2 offset) {
 
 	#if WATER_NORMALS_INTERNAL == 1
 	offset /= 256.0;
-	noiseA = texture2D(noisetex, (worldPos.xz - wind) / 256.0 + offset).g;
-	noiseB = texture2D(noisetex, (worldPos.xz + wind) / 48.0 + offset).g;
+	noiseA = texture(noisetex, (worldPos.xz - wind) / 256.0 + offset).g;
+	noiseB = texture(noisetex, (worldPos.xz + wind) / 48.0 + offset).g;
 	#elif WATER_NORMALS_INTERNAL == 2
 	offset /= 256.0;
-	noiseA = texture2D(noisetex, (worldPos.xz - wind) / 256.0 + offset).r;
-	noiseB = texture2D(noisetex, (worldPos.xz + wind) / 96.0 + offset).r;
+	noiseA = texture(noisetex, (worldPos.xz - wind) / 256.0 + offset).r;
+	noiseB = texture(noisetex, (worldPos.xz + wind) / 96.0 + offset).r;
 	noiseA *= noiseA; noiseB *= noiseB;
 	#endif
 	
@@ -192,7 +192,7 @@ void NetherPortalParallax(inout vec4 albedo, float dither) {
 		vec2 offset = viewVector.xy / -viewVector.z * currentDepth;
 		vec2 newCoord = fract(vTexCoord.st + offset) * vTexCoordAM.pq + vTexCoordAM.st;
 
-		vec4 parallaxSample = texture2DGradARB(texture, newCoord, dcdx, dcdy) * vec4(color.rgb, 1.0);
+		vec4 parallaxSample = textureGradARB(texture, newCoord, dcdx, dcdy) * vec4(color.rgb, 1.0);
 		albedo = max(albedo, parallaxSample * weight);
 	}
 }
@@ -243,7 +243,7 @@ void NetherPortalParallax(inout vec4 albedo, float dither) {
 
 //Program//
 void main() {
-    vec4 albedo = texture2D(texture, texCoord) * vec4(color.rgb, 1.0);
+    vec4 albedo = texture(texture, texCoord) * vec4(color.rgb, 1.0);
 	vec3 newNormal = normal;
 	float smoothness = 0.0;
 	vec3 lightAlbedo = vec3(0.0);
@@ -262,7 +262,7 @@ void main() {
 	#ifdef PARALLAX
 	if(skipParallax < 0.5) {
 		newCoord = GetParallaxCoord(texCoord, parallaxFade, surfaceDepth);
-		albedo = texture2DGradARB(texture, newCoord, dcdx, dcdy) * vec4(color.rgb, 1.0);
+		albedo = textureGradARB(texture, newCoord, dcdx, dcdy) * vec4(color.rgb, 1.0);
 	}
 	#endif
 	#endif
@@ -310,7 +310,7 @@ void main() {
 		cloudMaxDistance = max(cloudMaxDistance, dhFarPlane);
 		#endif
 
-		float cloudViewLength = texture2D(gaux1, screenPos.xy).r * cloudMaxDistance;
+		float cloudViewLength = texture(gaux1, screenPos.xy).r * cloudMaxDistance;
 
 		float viewLength = length(viewPos);
 		cloudBlendOpacity = step(viewLength, cloudViewLength);
@@ -381,7 +381,7 @@ void main() {
 		vlAlbedo = albedo.rgb;
 
 		#ifdef MCBL_SS
-		vec3 opaquelightAlbedo = texture2D(colortex8, screenPos.xy).rgb;
+		vec3 opaquelightAlbedo = texture(colortex8, screenPos.xy).rgb;
 		if (water < 0.5) {
 			opaquelightAlbedo *= vlAlbedo;
 		}
@@ -665,7 +665,7 @@ void main() {
 
 		#if WATER_FOG == 1
 		if((isEyeInWater == 0 && water > 0.5) || (isEyeInWater == 1 && water < 0.5)) {
-			float opaqueDepth = texture2D(depthtex1, screenPos.xy).r;
+			float opaqueDepth = texture(depthtex1, screenPos.xy).r;
 			vec3 opaqueScreenPos = vec3(gl_FragCoord.xy / vec2(viewWidth, viewHeight), opaqueDepth);
 			#ifdef TAA
 			vec3 opaqueViewPos = ToNDC(vec3(TAAJitter(opaqueScreenPos.xy, -0.5), opaqueScreenPos.z));

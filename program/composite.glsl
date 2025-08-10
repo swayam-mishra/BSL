@@ -147,7 +147,7 @@ vec3 GetMultiColoredBlocklight(vec2 coord, float z, float dither) {
 
 	vec2 blurstr = vec2(1.0 / aspectRatio, 1.0) * 1.25 * fovScale / distScale;
 	
-	vec3 lightAlbedo = texture2D(colortex8, coord).rgb;
+	vec3 lightAlbedo = texture(colortex8, coord).rgb;
 	vec3 previousColoredLight = vec3(0.0);
 
 	float mask = clamp(2.0 - 2.0 * max(abs(prevCoord.x - 0.5), abs(prevCoord.y - 0.5)), 0.0, 1.0);
@@ -158,8 +158,8 @@ vec3 GetMultiColoredBlocklight(vec2 coord, float z, float dither) {
 
 		#ifdef MCBL_SS_ANTI_BLEED
 		vec2 sampleZPos = coord + offset;
-		float sampleZ0 = texture2D(depthtex0, sampleZPos).r;
-		float sampleZ1 = texture2D(depthtex1, sampleZPos).r;
+		float sampleZ0 = texture(depthtex0, sampleZPos).r;
+		float sampleZ1 = texture(depthtex1, sampleZPos).r;
 		float linSampleZ = GetLinearDepth(sampleZ1 >= 1.0 ? sampleZ0 : sampleZ1, gbufferProjectionInverse);
 
 		float sampleWeight = clamp(abs(linZ - linSampleZ) / 8.0, 0.0, 1.0);
@@ -168,7 +168,7 @@ vec3 GetMultiColoredBlocklight(vec2 coord, float z, float dither) {
 		float sampleWeight = 1.0;
 		#endif
 
-		previousColoredLight += texture2D(colortex9, prevCoord.xy + offset).rgb * sampleWeight;
+		previousColoredLight += texture(colortex9, prevCoord.xy + offset).rgb * sampleWeight;
 	}
 
 	previousColoredLight *= 0.25;
@@ -208,9 +208,9 @@ vec3 GetMultiColoredBlocklight(vec2 coord, float z, float dither) {
 
 //Program//
 void main() {
-    vec4 color = texture2D(colortex0, texCoord);
-	float z0 = texture2D(depthtex0, texCoord).r;
-	float z1 = texture2D(depthtex1, texCoord).r;
+    vec4 color = texture(colortex0, texCoord);
+	float z0 = texture(depthtex0, texCoord).r;
+	float z1 = texture(depthtex1, texCoord).r;
 
 	vec4 screenPos = vec4(texCoord.x, texCoord.y, z0, 1.0);
 	vec4 viewPos = gbufferProjectionInverse * (screenPos * 2.0 - 1.0);
@@ -218,25 +218,25 @@ void main() {
 
 	#if REFRACTION > 0
 	if (z1 > z0) {
-		vec3 distort = texture2D(colortex6, texCoord).xyz;
+		vec3 distort = texture(colortex6, texCoord).xyz;
 		float fovScale = gbufferProjection[1][1] / 1.37;
 		distort.xy = distort.xy * 2.0 - 1.0;
 		distort.xy *= vec2(1.0 / aspectRatio, 1.0) * fovScale / max(length(viewPos.xyz), 8.0);
 
 		vec2 newCoord = texCoord + distort.xy;
 		#if MC_VERSION > 10800
-		float distortMask = texture2D(colortex6, newCoord).b * distort.b;
+		float distortMask = texture(colortex6, newCoord).b * distort.b;
 		#else
-		float distortMask = texture2DLod(colortex6, newCoord, 0).b * distort.b;
+		float distortMask = textureLod(colortex6, newCoord, 0).b * distort.b;
 		#endif
 
 		if (distortMask == 1.0 && z0 > 0.56) {
-			z0 = texture2D(depthtex0, newCoord).r;
-			z1 = texture2D(depthtex1, newCoord).r;
+			z0 = texture(depthtex0, newCoord).r;
+			z1 = texture(depthtex1, newCoord).r;
 			#if MC_VERSION > 10800
-			color.rgb = texture2D(colortex0, newCoord).rgb;
+			color.rgb = texture(colortex0, newCoord).rgb;
 			#else
-			color.rgb = texture2DLod(colortex0, newCoord, 0).rgb;
+			color.rgb = textureLod(colortex0, newCoord, 0).rgb;
 			#endif
 		}
 
@@ -270,7 +270,7 @@ void main() {
 	vec3 outlineViewPos = GetOutlinedViewPos(outlineLinearDepth);
 	
 	float outlineViewLength = length(outlineViewPos.xyz);
-	float cloudViewLength = texture2D(gaux1, screenPos.xy).r * (far * 2.0);
+	float cloudViewLength = texture(gaux1, screenPos.xy).r * (far * 2.0);
 	if (cloudViewLength < far * 2.0) {
 		outerOutline.a *= step(outlineViewLength, cloudViewLength);
 	}
@@ -289,8 +289,8 @@ void main() {
 	#endif
 	
 	#ifdef LIGHT_SHAFT
-    vec3 translucent = texture2D(colortex1,texCoord).rgb;
-	float blueNoise = texture2D(noisetex, gl_FragCoord.xy / 512.0).b;
+    vec3 translucent = texture(colortex1,texCoord).rgb;
+	float blueNoise = texture(noisetex, gl_FragCoord.xy / 512.0).b;
 
 	vec3 vl = GetLightShafts(viewPos.xyz, z0, z1, blueNoise, translucent);
 	#else

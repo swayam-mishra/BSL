@@ -77,9 +77,9 @@ float GetBlueNoise3D(vec3 pos, vec3 normal) {
 
 	vec3 worldNormal = (gbufferModelViewInverse * vec4(normal, 0.0)).xyz;
 	vec3 noise3D = vec3(
-		texture2D(noisetex, pos.yz).b,
-		texture2D(noisetex, pos.xz).b,
-		texture2D(noisetex, pos.xy).b
+		texture(noisetex, pos.yz).b,
+		texture(noisetex, pos.xz).b,
+		texture(noisetex, pos.xy).b
 	);
 
 	float noiseX = noise3D.x * abs(worldNormal.x);

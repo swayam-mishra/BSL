@@ -22,9 +22,9 @@ vec4 SimpleReflection(vec3 viewPos, vec3 normal, float dither, out float reflect
 	
 	if (pos.z < zThreshold) {
 		#if MC_VERSION > 10800
-		color = texture2D(gaux2, pos.st);
+		color = texture(gaux2, pos.st);
 		#else
-		color = texture2DLod(gaux2, pos.st, 0);
+		color = textureLod(gaux2, pos.st, 0);
 		#endif
 		reflectionMask = color.a;
 
@@ -55,9 +55,9 @@ vec4 DHReflection(vec3 viewPos, vec3 normal, float dither, out float reflectionM
 	
 	if (pos.z < zThreshold) {
 		#if MC_VERSION > 10800
-		color = texture2D(gaux2, pos.st);
+		color = texture(gaux2, pos.st);
 		#else
-		color = texture2DLod(gaux2, pos.st, 0);
+		color = textureLod(gaux2, pos.st, 0);
 		#endif
 		reflectionMask = color.a;
 

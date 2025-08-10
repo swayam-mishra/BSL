@@ -118,7 +118,7 @@ float GetLuminance(vec3 color) {
 
 //Program//
 void main() {
-    vec4 albedo = texture2D(texture, texCoord) * color;
+    vec4 albedo = texture(texture, texCoord) * color;
 
 	if (albedo.a > 0.001) {
 		vec2 lightmap = clamp(lmCoord, vec2(0.0), vec2(1.0));

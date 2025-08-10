@@ -57,7 +57,7 @@ float sunVisibility  = clamp(dot( sunVec, upVec) * 10.0 + 0.5, 0.0, 1.0);
 
 //Common Functions//
 void Defog(inout vec3 albedo, float fogDensity) {
-	float z = texture2D(depthtex0,gl_FragCoord.xy/vec2(viewWidth,viewHeight)).r;
+	float z = texture(depthtex0,gl_FragCoord.xy/vec2(viewWidth,viewHeight)).r;
 	if (z == 1.0) return;
 
     vec4 screenPos = vec4(gl_FragCoord.xy / vec2(viewWidth, viewHeight), z, 1.0);
@@ -91,7 +91,7 @@ void main() {
 	discard;
 	#endif
 
-    vec4 albedo = texture2D(texture, texCoord);
+    vec4 albedo = texture(texture, texCoord);
 		
 	if (albedo.a > 0.001) {
 		vec2 lightmap = lmCoord;

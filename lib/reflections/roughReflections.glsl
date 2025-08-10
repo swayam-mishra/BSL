@@ -28,8 +28,8 @@ vec4 RoughReflection(vec3 viewPos, vec3 normal, float dither, float smoothness) 
 		#endif
 
 		if (lod < 1.0) {
-			color.a = texture2DLod(colortex6, pos.st, 1.0).b;
-			if (color.a > 0.001) color.rgb = texture2DLod(colortexR, pos.st, 1.0).rgb;
+			color.a = textureLod(colortex6, pos.st, 1.0).b;
+			if (color.a > 0.001) color.rgb = textureLod(colortexR, pos.st, 1.0).rgb;
 			#ifdef REFLECTION_PREVIOUS
 			color.rgb = pow(color.rgb * 2.0, vec3(8.0));
 			#else
@@ -42,9 +42,9 @@ vec4 RoughReflection(vec3 viewPos, vec3 normal, float dither, float smoothness) 
 				for(int j = -2; j <= 2; j++) {
 					vec2 refOffset = vec2(i, j) * exp2(lod - 1.0) / vec2(viewWidth, viewHeight);
 					vec2 refCoord = pos.st + refOffset;
-					float alpha = texture2DLod(colortex6, refCoord, lod).b;
+					float alpha = textureLod(colortex6, refCoord, lod).b;
 					if (alpha > 0.001) {
-						vec3 ssrSample = texture2DLod(colortexR, refCoord, max(lod - 1.0, 0.0)).rgb;
+						vec3 ssrSample = textureLod(colortexR, refCoord, max(lod - 1.0, 0.0)).rgb;
 
 						#ifdef REFLECTION_PREVIOUS
 						ssrSample = pow(ssrSample * 2.0, vec3(8.0));

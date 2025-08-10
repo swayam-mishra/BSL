@@ -169,7 +169,7 @@ vec3 DrawEndPortal(vec3 worldPos, vec3 worldNormal, float dither) {
 		layerCoord = vec2(layerCoord.x * rot.x - layerCoord.y * rot.y, layerCoord.x * rot.y + layerCoord.y * rot.x);
 		layerCoord += wind;
 
-		vec3 layerCol = texture2D(texture, layerCoord).r * endPortalColors[i];
+		vec3 layerCol = texture(texture, layerCoord).r * endPortalColors[i];
 
 		#ifdef PARALLAX_PORTAL
 		for (int j = 0; j < parallaxSampleCount; j++) {
@@ -182,7 +182,7 @@ vec3 DrawEndPortal(vec3 worldPos, vec3 worldNormal, float dither) {
 			layerCoord = vec2(layerCoord.x * rot.x - layerCoord.y * rot.y, layerCoord.x * rot.y + layerCoord.y * rot.x);
 			layerCoord += wind;
 			
-			vec3 parallaxCol = texture2D(texture, layerCoord).r * endPortalColors[i];
+			vec3 parallaxCol = texture(texture, layerCoord).r * endPortalColors[i];
 			layerCol = max(layerCol, parallaxCol * (1.0 - parallaxProgress));
 		}
 		#endif
@@ -201,7 +201,7 @@ vec3 DrawEndPortal(vec3 worldPos, vec3 worldNormal, float dither) {
 	vec2 noiseCoord = portalCoord * noiseScale + portalOffset;
 	noiseCoord /= 64.0;
 
-	float cloudNoise = texture2D(noisetex, noiseCoord + wind * 2.0).r;
+	float cloudNoise = texture(noisetex, noiseCoord + wind * 2.0).r;
 
 	portalCol += cloudNoise * noiseCol;
 
@@ -246,7 +246,7 @@ vec3 DrawEndPortal(vec3 worldPos, vec3 worldNormal, float dither) {
 
 //Program//
 void main() {
-    vec4 albedo = texture2D(texture, texCoord) * color;
+    vec4 albedo = texture(texture, texCoord) * color;
 	vec3 newNormal = normal;
 	float smoothness = 0.0;
 	vec3 lightAlbedo = vec3(0.0);
@@ -271,7 +271,7 @@ void main() {
 	#ifdef PARALLAX
 	if (skipParallax < 0.5) {
 		newCoord = GetParallaxCoord(texCoord, parallaxFade, surfaceDepth);
-		albedo = texture2DGradARB(texture, newCoord, dcdx, dcdy) * color;
+		albedo = textureGradARB(texture, newCoord, dcdx, dcdy) * color;
 	}
 	#endif
 

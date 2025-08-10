@@ -53,7 +53,7 @@ vec4 Raytrace(sampler2D depthtex, vec3 viewPos, vec3 normal, float dither, out f
         pos = nvec3(gbufferProjection * nvec4(viewPos)) * 0.5 + 0.5;
 		if (pos.x < -0.05 || pos.x > 1.05 || pos.y < -0.05 || pos.y > 1.05) break;
 
-		vec3 rfragpos = vec3(pos.xy, texture2D(depthtex,pos.xy).r);
+		vec3 rfragpos = vec3(pos.xy, texture(depthtex,pos.xy).r);
         rfragpos = nvec3(gbufferProjectionInverse * nvec4(rfragpos * 2.0 - 1.0));
 		dist = abs(dot(normalize(start - rfragpos), normal));
 

@@ -3,11 +3,11 @@ float GetPuddles(vec3 worldPos, vec2 coord, float skylight, float NoU, float wet
 
 	worldPos = (worldPos + cameraPosition) * 0.005;
 
-    float height = texture2DGradARB(normals, coord, dcdx, dcdy).a;
+    float height = textureGradARB(normals, coord, dcdx, dcdy).a;
     height = mix(1.0, height, PARALLAX_DEPTH);
     height = smoothstep(1.0, 0.95, height) * 0.1 - 0.05;
-    float noise = texture2D(noisetex, worldPos.xz * 0.5  ).r * 0.375;
-		  noise+= texture2D(noisetex, worldPos.xz * 0.125).r * 0.625;
+    float noise = texture(noisetex, worldPos.xz * 0.5  ).r * 0.375;
+		  noise+= texture(noisetex, worldPos.xz * 0.125).r * 0.625;
 		  noise = noise + height + (wetness * REFLECTION_RAIN_AMOUNT - 0.5);
 
     float puddles = smoothstep(0.4, 0.6, noise);
@@ -37,8 +37,8 @@ float GetRipple(vec3 worldPos, vec2 offset) {
     vec2 pposfr = fract(ppossh);
     vec2 pposfl = floor(ppossh);
 	
-	float val = texture2D(noisetex, ppos / 64.0 + time * 0.007).r * 0.125;
-	val += texture2D(noisetex, ppos / 64.0 - time * 0.005).r * 0.125;
+	float val = texture(noisetex, ppos / 64.0 + time * 0.007).r * 0.125;
+	val += texture(noisetex, ppos / 64.0 - time * 0.005).r * 0.125;
 
     float seed = rand(pposfl);
     float rippleTime = time * 1.7 + fract(seed * 1.618);

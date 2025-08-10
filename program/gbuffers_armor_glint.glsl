@@ -24,7 +24,7 @@ float eBS = eyeBrightnessSmooth.y / 240.0;
 
 //Program//
 void main() {
-	vec4 albedo = texture2D(texture, texCoord) * color;
+	vec4 albedo = texture(texture, texCoord) * color;
 	albedo.rgb *= albedo.a;
 	albedo.rgb = pow(albedo.rgb,vec3(2.2)) / (4.0 - 3.0 * eBS);
 

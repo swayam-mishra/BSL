@@ -60,7 +60,7 @@ void main() {
 	discard;
 	#endif
 	
-	vec4 albedo = texture2D(texture, texCoord);
+	vec4 albedo = texture(texture, texCoord);
 	albedo.rgb = pow(albedo.rgb,vec3(2.2));
 	
 	float NoU = clamp(dot(normal, upVec), -1.0, 1.0);
@@ -96,7 +96,7 @@ void main() {
 	#endif
 
 	#ifdef DISTANT_HORIZONS
-	float dhZ = texture2D(dhDepthTex0, gl_FragCoord.xy / vec2(viewWidth, viewHeight)).r;
+	float dhZ = texture(dhDepthTex0, gl_FragCoord.xy / vec2(viewWidth, viewHeight)).r;
 
 	vec4 dhScreenPos = vec4(screenPos.xy, dhZ, 1.0);
 	vec4 dhViewPos = dhProjectionInverse * (dhScreenPos * 2.0 - 1.0);

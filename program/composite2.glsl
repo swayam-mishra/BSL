@@ -53,10 +53,10 @@ vec3 MotionBlur(vec3 color, float z, float handZ, float dither) {
 		vec2 coord = texCoord.xy - velocity * (1.5 + dither);
 		for(int i = 0; i < 5; i++, coord += velocity) {
 			vec2 sampleCoord = clamp(coord, doublePixel, 1.0 - doublePixel);
-			float sampleZ = texture2D(depthtex1, sampleCoord).r;
-			float sampleHandZ = texture2D(depthtex2, sampleCoord).r;
+			float sampleZ = texture(depthtex1, sampleCoord).r;
+			float sampleHandZ = texture(depthtex2, sampleCoord).r;
 			float mask = float(abs(sampleZ - sampleHandZ) < 0.0001);
-			mblur += texture2DLod(colortex0, sampleCoord, 0.0).rgb * mask;
+			mblur += textureLod(colortex0, sampleCoord, 0.0).rgb * mask;
 			mbwg += mask;
 		}
 		mblur /= max(mbwg, 1.0);
@@ -77,11 +77,11 @@ vec3 MotionBlur(vec3 color, float z, float handZ, float dither) {
 
 //Program//
 void main() {
-    vec3 color = texture2DLod(colortex0, texCoord, 0.0).rgb;
+    vec3 color = textureLod(colortex0, texCoord, 0.0).rgb;
 	
 	#ifdef MOTION_BLUR
-	float z = texture2D(depthtex1, texCoord.xy).x;
-	float handZ = texture2D(depthtex2, texCoord.xy).x;
+	float z = texture(depthtex1, texCoord.xy).x;
+	float handZ = texture(depthtex2, texCoord.xy).x;
 	float dither = Bayer8(gl_FragCoord.xy);
 
 	#ifdef OUTLINE_OUTER

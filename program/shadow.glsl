@@ -51,12 +51,12 @@ float GetWaterHeightMap(vec3 worldPos, vec2 offset) {
 
 	#if WATER_NORMALS_INTERNAL == 1
 	offset /= 256.0;
-	noiseA = texture2D(noisetex, (worldPos.xz - wind) / 256.0 + offset).g;
-	noiseB = texture2D(noisetex, (worldPos.xz + wind) / 48.0 + offset).g;
+	noiseA = texture(noisetex, (worldPos.xz - wind) / 256.0 + offset).g;
+	noiseB = texture(noisetex, (worldPos.xz + wind) / 48.0 + offset).g;
 	#elif WATER_NORMALS_INTERNAL == 2
 	offset /= 256.0;
-	noiseA = texture2D(noisetex, (worldPos.xz - wind) / 256.0 + offset).r;
-	noiseB = texture2D(noisetex, (worldPos.xz + wind) / 96.0 + offset).r;
+	noiseA = texture(noisetex, (worldPos.xz - wind) / 256.0 + offset).r;
+	noiseB = texture(noisetex, (worldPos.xz + wind) / 96.0 + offset).r;
 	noiseA *= noiseA; noiseB *= noiseB;
 	#endif
 	
@@ -79,7 +79,7 @@ void main() {
 	if (blockEntityId == 10205) discard;
 	#endif
 
-    vec4 albedo = texture2D(tex, texCoord.xy);
+    vec4 albedo = texture(tex, texCoord.xy);
 	albedo.rgb *= color.rgb;
 
     float premult = float(mat > 0.98 && mat < 1.02);

@@ -147,7 +147,7 @@ float GetHandItem(int id) {
 
 //Program//
 void main() {
-    vec4 albedo = texture2D(texture, texCoord) * color;
+    vec4 albedo = texture(texture, texCoord) * color;
 	vec3 newNormal = normal;
 	float smoothness = 0.0;
 	vec3 lightAlbedo = vec3(0.0);
@@ -160,7 +160,7 @@ void main() {
 	#ifdef PARALLAX
 	if (skipParallax < 0.5) {
 		newCoord = GetParallaxCoord(texCoord, 0.0, surfaceDepth);
-		albedo = texture2DGradARB(texture, newCoord, dcdx, dcdy) * color;
+		albedo = textureGradARB(texture, newCoord, dcdx, dcdy) * color;
 	}
 	#endif
 

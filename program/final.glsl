@@ -68,7 +68,7 @@ void SharpenFilter(inout vec3 color, vec2 coord) {
 
 	for(int i = 0; i < 4; i++) {
 		vec2 offset = sharpenOffsets[i] * view;
-		vec3 colorSample = texture2DLod(colortex1, coord + offset, 0).rgb;
+		vec3 colorSample = textureLod(colortex1, coord + offset, 0).rgb;
 		color -= colorSample * mult;
 
 		#ifdef SHARPEN_CLAMP
@@ -95,17 +95,17 @@ void main() {
 	newTexCoord = (floor(newTexCoord * view) + offset) / view;
 	#endif
 
-	vec3 color = texture2DLod(colortex1, newTexCoord, 0).rgb;
+	vec3 color = textureLod(colortex1, newTexCoord, 0).rgb;
 
 	#if CHROMATIC_ABERRATION > 0
 	float caStrength = 0.002 * CHROMATIC_ABERRATION;
 	
 	vec2 caScale = vec2(1.0 / aspectRatio, 1.0);
 	color *= vec3(0.0,1.0,0.0);
-	color += texture2DLod(colortex1, mix(newTexCoord, vec2(0.5), caScale * -caStrength), 0).rgb * vec3(1.0,0.0,0.0);
-	color += texture2DLod(colortex1, mix(newTexCoord, vec2(0.5), caScale * -caStrength * 0.5), 0).rgb * vec3(0.5,0.5,0.0);
-	color += texture2DLod(colortex1, mix(newTexCoord, vec2(0.5), caScale * caStrength * 0.5), 0).rgb * vec3(0.0,0.5,0.5);
-	color += texture2DLod(colortex1, mix(newTexCoord, vec2(0.5), caScale* caStrength), 0).rgb * vec3(0.0,0.0,1.0);
+	color += textureLod(colortex1, mix(newTexCoord, vec2(0.5), caScale * -caStrength), 0).rgb * vec3(1.0,0.0,0.0);
+	color += textureLod(colortex1, mix(newTexCoord, vec2(0.5), caScale * -caStrength * 0.5), 0).rgb * vec3(0.5,0.5,0.0);
+	color += textureLod(colortex1, mix(newTexCoord, vec2(0.5), caScale * caStrength * 0.5), 0).rgb * vec3(0.0,0.5,0.5);
+	color += textureLod(colortex1, mix(newTexCoord, vec2(0.5), caScale* caStrength), 0).rgb * vec3(0.0,0.0,1.0);
 
 	color /= vec3(1.5,2.0,1.5);
 	#endif

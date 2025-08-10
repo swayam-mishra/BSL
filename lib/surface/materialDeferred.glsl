@@ -1,6 +1,6 @@
 void GetMaterials(out float smoothness, out float skyOcclusion, out vec3 normal, out vec3 fresnel3,
                   vec2 coord) {
-    vec3 specularData = texture2D(colortex3, coord).rgb;
+    vec3 specularData = texture(colortex3, coord).rgb;
 
     smoothness = specularData.r;
     smoothness *= smoothness;
@@ -12,7 +12,7 @@ void GetMaterials(out float smoothness, out float skyOcclusion, out vec3 normal,
     #endif
     skyOcclusion *= skyOcclusion;
 
-	normal = DecodeNormal(texture2D(colortex6, coord).xy);
+	normal = DecodeNormal(texture(colortex6, coord).xy);
 
-	fresnel3 = texture2D(colortex7, coord).rgb * smoothness;
+	fresnel3 = texture(colortex7, coord).rgb * smoothness;
 }

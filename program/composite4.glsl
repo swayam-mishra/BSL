@@ -40,7 +40,7 @@ vec3 BloomTile(float lod, vec2 coord, vec2 offset) {
 				float wg = weight[i] * weight[j];
 				vec2 pixelOffset = vec2((float(i) - 2.5) * pw, (float(j) - 2.5) * ph);
 				vec2 sampleCoord = coord + pixelOffset * scale;
-				bloom += texture2D(colortex0, sampleCoord).rgb * wg;
+				bloom += texture(colortex0, sampleCoord).rgb * wg;
 			}
 		}
 	}

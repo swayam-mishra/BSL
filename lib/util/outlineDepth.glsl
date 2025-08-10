@@ -13,7 +13,7 @@ void DepthOutline(inout float z, sampler2D depthtex) {
 	for (int i = 0; i < sampleCount; i++) {
 		vec2 offset = vec2(pw, ph) * outlineOffsets[i];
 		for (int j = 0; j < 2; j++) {
-			z = min(z, texture2D(depthtex, texCoord + offset).r);
+			z = min(z, texture(depthtex, texCoord + offset).r);
 			offset = -offset;
 		}
 	}
@@ -37,7 +37,7 @@ void DHDepthOutline(inout float z, sampler2D depthtex) {
 	for (int i = 0; i < sampleCount; i++) {
 		vec2 offset = vec2(pw, ph) * outlineOffsets[i];
 		for (int j = 0; j < 2; j++) {
-			float sampleZ = texture2D(depthtex, texCoord + offset).r;
+			float sampleZ = texture(depthtex, texCoord + offset).r;
 			if (sampleZ < 1.0) z = 1.0 - 1e-5;
 			offset = -offset;
 		}

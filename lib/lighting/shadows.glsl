@@ -30,12 +30,12 @@ float biasDistribution[10] = float[10](
 );
 
 float getShadow(sampler2D shadowtex, vec2 shadowPosXY, float shadowPosZ) {
-    float shadow = texture2D(shadowtex,shadowPosXY).x;
+    float shadow = texture(shadowtex,shadowPosXY).x;
           shadow = clamp((shadow - shadowPosZ)*16384.0+0.5,0.0,1.0);
     return shadow;
 }
 
-float texture2DShadow2x2(sampler2D shadowtex, vec3 shadowPos) {
+float textureShadow2x2(sampler2D shadowtex, vec3 shadowPos) {
     shadowPos.xy -= 0.5 / shadowMapResolution;
     vec2 frac = fract(shadowPos.xy * shadowMapResolution);
     shadowPos.xy = (floor(shadowPos.xy * shadowMapResolution) + 0.5) / shadowMapResolution;
@@ -53,11 +53,11 @@ float texture2DShadow2x2(sampler2D shadowtex, vec3 shadowPos) {
     return shadow;
 }
 
-float texture2DShadow(sampler2D shadowtex, vec3 shadowPos) {
-    return texture2DShadow2x2(shadowtex, shadowPos);
+float textureShadow(sampler2D shadowtex, vec3 shadowPos) {
+    return textureShadow2x2(shadowtex, shadowPos);
 }
 
-float texture2DShadow(sampler2DShadow shadowtex, vec3 shadowPos) {
+float textureShadow(sampler2DShadow shadowtex, vec3 shadowPos) {
     return shadow2D(shadowtex, shadowPos).x;
 }
 
@@ -79,13 +79,13 @@ float InterleavedGradientNoise() {
 }
 
 vec3 SampleBasicShadow(vec3 shadowPos, float subsurface) {
-    float shadow0 = texture2DShadow(shadowtex0, vec3(shadowPos.st, shadowPos.z));
+    float shadow0 = textureShadow(shadowtex0, vec3(shadowPos.st, shadowPos.z));
 
     vec3 shadowCol = vec3(0.0);
     #ifdef SHADOW_COLOR
     if (shadow0 < 1.0) {
-        shadowCol = texture2D(shadowcolor0, shadowPos.st).rgb *
-                    texture2DShadow(shadowtex1, vec3(shadowPos.st, shadowPos.z));
+        shadowCol = texture(shadowcolor0, shadowPos.st).rgb *
+                    textureShadow(shadowtex1, vec3(shadowPos.st, shadowPos.z));
         #ifdef WATER_CAUSTICS
         shadowCol *= 4.0;
         #endif
@@ -103,7 +103,7 @@ vec3 SampleFilteredShadow(vec3 shadowPos, float offset, float subsurface) {
     
     for (int i = 0; i < 9; i++) {
         vec2 shadowOffset = shadowOffsets[i] * offset;
-        shadow0 += texture2DShadow(shadowtex0, vec3(shadowPos.st + shadowOffset, shadowPos.z));
+        shadow0 += textureShadow(shadowtex0, vec3(shadowPos.st + shadowOffset, shadowPos.z));
     }
     shadow0 /= 9.0;
 
@@ -112,8 +112,8 @@ vec3 SampleFilteredShadow(vec3 shadowPos, float offset, float subsurface) {
     if (shadow0 < 0.999) {
         for (int i = 0; i < 9; i++) {
             vec2 shadowOffset = shadowOffsets[i] * offset;
-            vec3 shadowColSample = texture2D(shadowcolor0, shadowPos.st + shadowOffset).rgb *
-                         texture2DShadow(shadowtex1, vec3(shadowPos.st + shadowOffset, shadowPos.z));
+            vec3 shadowColSample = texture(shadowcolor0, shadowPos.st + shadowOffset).rgb *
+                         textureShadow(shadowtex1, vec3(shadowPos.st + shadowOffset, shadowPos.z));
             #ifdef WATER_CAUSTICS
             shadowColSample *= 4.0;
             #endif
@@ -228,13 +228,13 @@ vec3 GetSubsurfaceShadow(vec3 worldPos, float subsurface, float skylight) {
         vec3 offset = vec3(offset2D, offsetZ) * offsetScale;
 
         vec3 samplePos = shadowPos + offset;
-        float shadow0 = texture2DShadow(shadowtex0, samplePos);
+        float shadow0 = textureShadow(shadowtex0, samplePos);
 
         vec3 shadowCol = vec3(0.0);
         #ifdef SHADOW_COLOR
         if (shadow0 < 1.0) {
-            shadowCol = texture2D(shadowcolor0, samplePos.st).rgb *
-                        texture2DShadow(shadowtex1, samplePos);
+            shadowCol = texture(shadowcolor0, samplePos.st).rgb *
+                        textureShadow(shadowtex1, samplePos);
             #ifdef WATER_CAUSTICS
             shadowCol *= 4.0;
             #endif
@@ -306,14 +306,14 @@ float GetCloudShadow(vec3 worldPos) {
 
 	#if CLOUD_BASE_INTERNAL == 0
     coord = coord * 0.25 + wind;
-	float noiseBase = texture2D(noisetex, coord).r;
+	float noiseBase = texture(noisetex, coord).r;
     
 	float noise = mix(noiseBase, 1.0, 0.33 * rainStrength) * 21.0;
 	noise = max(noise - (sunCoverage * 3.0 + CLOUD_AMOUNT), 0.0);
 	#elif CLOUD_BASE_INTERNAL == 1
     coord = coord * 0.25 + wind * 2.0;
 
-	float noiseBase = texture2D(noisetex, coord).g;
+	float noiseBase = texture(noisetex, coord).g;
 	noiseBase = pow(1.0 - noiseBase, 2.0) * 0.5 + 0.25;
     
 	float noise = mix(noiseBase, 1.0, 0.33 * rainStrength) * 21.0;
@@ -333,7 +333,7 @@ float GetCloudShadow(vec3 worldPos) {
 
 	coord.xy = (flr + frc + 0.5) / noiseRes;
 
-	float noiseBase = texture2D(noisetex, coord).a;
+	float noiseBase = texture(noisetex, coord).a;
 	noiseBase = (1.0 - noiseBase) * 4.0;
 
     float noise = max(noiseBase * 2.0, 0.0);

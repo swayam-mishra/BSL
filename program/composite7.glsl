@@ -50,8 +50,8 @@ void main() {
 	newTexCoord += offset / vec2(viewWidth, viewHeight);
 	#endif
 
-	vec3 color = texture2DLod(colortex1, newTexCoord, 0.0).rgb;
-    vec4 prev = vec4(texture2DLod(colortex2, texCoord, 0).r, 0.0, 0.0, 0.0);
+	vec3 color = textureLod(colortex1, newTexCoord, 0.0).rgb;
+    vec4 prev = vec4(textureLod(colortex2, texCoord, 0).r, 0.0, 0.0, 0.0);
 	
 	#ifdef TAA
 	prev = TemporalAA(color, prev.r);

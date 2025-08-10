@@ -61,7 +61,7 @@ vec3 SampleShadow(vec3 sampleShadowPos) {
 	if (shadow0 < 1.0) {
 		float shadow1 = shadow2D(shadowtex1, sampleShadowPos.xyz).z;
 		if (shadow1 > 0.0) {
-			shadowCol = texture2D(shadowcolor0, sampleShadowPos.xy).rgb;
+			shadowCol = texture(shadowcolor0, sampleShadowPos.xy).rgb;
 			shadowCol *= shadowCol * shadow1;
 			#ifdef WATER_CAUSTICS
 			shadowCol *= 16.0 - 15.0 * (1.0 - (1.0 - shadow0) * (1.0 - shadow0));
@@ -106,8 +106,8 @@ float Get3DNoise(vec3 shadow, vec3 worldPos) {
 	float yHigh = yLow + yOffsetScale;
 	float yBlend = fract(noisePos.y / yResolution);
 
-	float noiseLow  = texture2D(noisetex, noisePos.xz + yLow).r;
-	float noiseHigh = texture2D(noisetex, noisePos.xz + yHigh).r;
+	float noiseLow  = texture(noisetex, noisePos.xz + yLow).r;
+	float noiseHigh = texture(noisetex, noisePos.xz + yHigh).r;
 
 	float noise = mix(noiseLow, noiseHigh, yBlend);
 	noise = sin(noise * 28.0 + time * 4.0) * 0.25 + 0.5;

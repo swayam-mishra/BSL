@@ -3,7 +3,7 @@ BSL Shaders v10 Series by Capt Tatsu
 https://capttatsu.com 
 */ 
 
-#version 430 compatibility
+#version 150 compatibility
 
 #define NETHER
 #define CSH

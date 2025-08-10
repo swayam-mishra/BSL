@@ -89,7 +89,7 @@ vec3 ApplyMultiColoredBlocklight(vec3 blocklightCol, vec3 screenPos, vec3 worldP
 		screenPos.xy = Reprojection(screenPos);
 	}
 
-	vec3 ssmcblCol = texture2DLod(colortex9, screenPos.xy, 2).rgb;
+	vec3 ssmcblCol = textureLod(colortex9, screenPos.xy, 2).rgb;
 	float ssmcblFactor = min((ssmcblCol.r + ssmcblCol.g + ssmcblCol.b) * 2048.0, 1.0);
 
 	#if MCBL_SS_MODE == 0 && defined MULTICOLORED_BLOCKLIGHT

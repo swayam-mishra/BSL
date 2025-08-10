@@ -101,7 +101,7 @@ void RetroDither(inout vec3 color, float dither, vec3 noVignetteColor) {
 vec3 GetBloomTile(float lod, vec2 coord, vec2 offset) {
 	float scale = exp2(lod);
 	float resScale = 1.25 * min(720.0, viewHeight) / viewHeight;
-	vec3 bloom = texture2D(colortex1, (coord / scale + offset) * resScale).rgb;
+	vec3 bloom = texture(colortex1, (coord / scale + offset) * resScale).rgb;
 	bloom *= bloom; bloom *= bloom * 32.0;
 	return bloom;
 }
@@ -123,7 +123,7 @@ void Bloom(inout vec3 color, vec2 coord) {
 	#ifdef DIRTY_LENS
 	float newAspectRatio = 1.777777777777778 / aspectRatio;
 	vec2 scale = vec2(max(newAspectRatio, 1.0), max(1.0 / newAspectRatio, 1.0));
-	float dirt = texture2D(colortex7, (coord - 0.5) / scale + 0.5).r;
+	float dirt = texture(colortex7, (coord - 0.5) / scale + 0.5).r;
 	dirt *= length(blur6 / (1.0 + blur6));
 	blur3 *= dirt *  2.0 + 1.0;
 	blur4 *= dirt *  4.0 + 1.0;
@@ -156,7 +156,7 @@ void Bloom(inout vec3 color, vec2 coord) {
 void AutoExposure(inout vec3 color, inout float exposure, float tempExposure) {
 	float exposureLod = log2(viewHeight * AUTO_EXPOSURE_RADIUS);
 	
-	exposure = length(texture2DLod(colortex0, vec2(0.5), exposureLod).rgb);
+	exposure = length(textureLod(colortex0, vec2(0.5), exposureLod).rgb);
 	exposure = max(exposure, 0.0001);
 	
 	color /= 2.0 * tempExposure + 0.125;
@@ -299,19 +299,19 @@ void main() {
 	if (isEyeInWater == 1.0) UnderwaterDistort(newTexCoord);
 	#endif
 	
-	vec3 color = texture2D(colortex0, newTexCoord).rgb;
+	vec3 color = texture(colortex0, newTexCoord).rgb;
 	
 	#ifdef AUTO_EXPOSURE
-	float tempExposure = texture2D(colortex2, vec2(pw, ph)).r;
+	float tempExposure = texture(colortex2, vec2(pw, ph)).r;
 	#endif
 
 	#ifdef LENS_FLARE
-	float tempVisibleSun = texture2D(colortex2, vec2(3.0 * pw, ph)).r;
+	float tempVisibleSun = texture(colortex2, vec2(3.0 * pw, ph)).r;
 	#endif
 
 	vec3 temporalColor = vec3(0.0);
 	#ifdef TAA
-	temporalColor = texture2D(colortex2, texCoord).gba;
+	temporalColor = texture(colortex2, texCoord).gba;
 	#endif
 	
 	Bloom(color, newTexCoord);
@@ -344,7 +344,7 @@ void main() {
 	vec2 lightPos = GetLightPos();
 	float truePos = sign(sunVec.z);
 	      
-    float visibleSun = float(texture2D(depthtex0, lightPos + 0.5).r >= 1.0);
+    float visibleSun = float(texture(depthtex0, lightPos + 0.5).r >= 1.0);
 	visibleSun *= max(1.0 - isEyeInWater, eBS) * (1.0 - max(blindFactor, darknessFactor)) * (1.0 - rainStrength);
 
 	#ifdef SKY_UNDERGROUND
@@ -382,7 +382,7 @@ void main() {
 	
 	#ifdef DOF
 	if (texCoord.x >= 4.0 * pw && texCoord.x < 6.0 * pw && texCoord.y < 2.0 * ph) {
-		temporalData = texture2D(colortex2, texCoord.xy).r;
+		temporalData = texture(colortex2, texCoord.xy).r;
 	}
 	#endif
 	
@@ -396,11 +396,11 @@ void main() {
 
 	ColorSaturation(color);
 	
-	float filmGrain = texture2D(noisetex, texCoord * vec2(viewWidth, viewHeight) / 512.0).b;
+	float filmGrain = texture(noisetex, texCoord * vec2(viewWidth, viewHeight) / 512.0).b;
 	color += (filmGrain - 0.5) / 256.0;
 
 	#ifdef MCBL_SS
-	vec3 coloredLight = texture2DLod(colortex9, texCoord.xy, 2).rgb;
+	vec3 coloredLight = textureLod(colortex9, texCoord.xy, 2).rgb;
 	coloredLight *= 0.99;
 	#endif
 	

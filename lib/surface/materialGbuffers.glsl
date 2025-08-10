@@ -3,9 +3,9 @@ void GetMaterials(out float smoothness, out float metalness, out float f0, inout
                   vec2 newCoord, vec2 dcdx, vec2 dcdy) {
     #if MATERIAL_FORMAT == 0
     #ifdef PARALLAX
-    vec4 specularMap = texture2DGradARB(specular, newCoord, dcdx, dcdy);
+    vec4 specularMap = textureGradARB(specular, newCoord, dcdx, dcdy);
     #else
-    vec4 specularMap = texture2D(specular, texCoord);
+    vec4 specularMap = texture(specular, texCoord);
     #endif
     
     smoothness = specularMap.r;
@@ -19,9 +19,9 @@ void GetMaterials(out float smoothness, out float metalness, out float f0, inout
     subsurface = specularMap.a > 0.0 ? 1.0 - specularMap.a : 0.0;
 
     #ifdef PARALLAX
-	normalMap = texture2DGradARB(normals, newCoord, dcdx, dcdy).xyz * 2.0 - 1.0;
+	normalMap = textureGradARB(normals, newCoord, dcdx, dcdy).xyz * 2.0 - 1.0;
     #else
-	normalMap = texture2D(normals, texCoord).xyz * 2.0 - 1.0;
+	normalMap = texture(normals, texCoord).xyz * 2.0 - 1.0;
     #endif
     ao = 1.0;
 
@@ -29,7 +29,7 @@ void GetMaterials(out float smoothness, out float metalness, out float f0, inout
     #endif
 
     #if MATERIAL_FORMAT == 1
-    vec4 specularMap = texture2DLod(specular, newCoord, 0);
+    vec4 specularMap = textureLod(specular, newCoord, 0);
     smoothness = specularMap.r;
 
     f0 = specularMap.g;
@@ -42,11 +42,11 @@ void GetMaterials(out float smoothness, out float metalness, out float f0, inout
     subsurface = specularMap.b > 0.251 ? clamp(specularMap.b * 1.335 - 0.355, 0.0, 1.0) : 0.0;
 
     #ifdef PARALLAX
-	normalMap = vec3(texture2DGradARB(normals, newCoord, dcdx, dcdy).xy, 0.0) * 2.0 - 1.0;
-    ao = texture2DGradARB(normals, newCoord, dcdx, dcdy).z;
+	normalMap = vec3(textureGradARB(normals, newCoord, dcdx, dcdy).xy, 0.0) * 2.0 - 1.0;
+    ao = textureGradARB(normals, newCoord, dcdx, dcdy).z;
     #else
-	normalMap = vec3(texture2D(normals, texCoord).xy, 0.0) * 2.0 - 1.0;
-    ao = texture2D(normals, texCoord).z;
+	normalMap = vec3(texture(normals, texCoord).xy, 0.0) * 2.0 - 1.0;
+    ao = texture(normals, texCoord).z;
     #endif
 
     if (normalMap.x + normalMap.y > -1.999) {

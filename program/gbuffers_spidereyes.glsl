@@ -19,7 +19,7 @@ uniform sampler2D texture;
 
 //Program//
 void main() {
-    vec4 albedo = texture2D(texture, texCoord) * color;
+    vec4 albedo = texture(texture, texCoord) * color;
     albedo.rgb = pow(albedo.rgb,vec3(2.2)) * EMISSIVE_INTENSITY;
 	
     #ifdef WHITE_WORLD

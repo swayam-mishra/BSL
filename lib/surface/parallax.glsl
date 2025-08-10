@@ -1,6 +1,6 @@
 vec4 ReadNormal(vec2 coord) {
     coord = fract(coord) * vTexCoordAM.pq + vTexCoordAM.st;
-	return texture2DGradARB(normals, coord, dcdx, dcdy);
+	return textureGradARB(normals, coord, dcdx, dcdy);
 }
 
 vec2 GetParallaxCoord(vec2 texCoord, float parallaxFade, out float surfaceDepth) {
@@ -52,8 +52,8 @@ float GetParallaxShadow(float surfaceDepth, float parallaxFade, vec2 coord, vec3
     vec2 ptexCoord = fract(newvTexCoord + parallaxdir.xy * sampleStep) * 
                      vTexCoordAM.pq + vTexCoordAM.st;
 
-    float texHeight = texture2DGradARB(normals, coord, dcdx, dcdy).a;
-    float texHeightOffset = texture2DGradARB(normals, ptexCoord, dcdx, dcdy).a;
+    float texHeight = textureGradARB(normals, coord, dcdx, dcdy).a;
+    float texHeightOffset = textureGradARB(normals, ptexCoord, dcdx, dcdy).a;
 
     float texFactor = clamp((height - texHeightOffset) / sampleStep + 1.0, 0.0, 1.0);
 
@@ -63,7 +63,7 @@ float GetParallaxShadow(float surfaceDepth, float parallaxFade, vec2 coord, vec3
         float currentHeight = height + parallaxdir.z * sampleStep * i;
         vec2 parallaxCoord = fract(newvTexCoord + parallaxdir.xy * i * sampleStep) * 
                              vTexCoordAM.pq + vTexCoordAM.st;
-        float offsetHeight = texture2DGradARB(normals, parallaxCoord, dcdx, dcdy).a;
+        float offsetHeight = textureGradARB(normals, parallaxCoord, dcdx, dcdy).a;
         float sampleShadow = clamp(1.0 - (offsetHeight - currentHeight) * SELF_SHADOW_STRENGTH, 0.0, 1.0);
         parallaxshadow = min(parallaxshadow, sampleShadow);
         if (parallaxshadow < 0.01) break;

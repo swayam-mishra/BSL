@@ -53,11 +53,11 @@ float GetDHLinearDepth(float depth) {
 
 //Program//
 void main() {
-	float blueNoise = texture2D(noisetex, gl_FragCoord.xy / 512.0).b;
+	float blueNoise = texture(noisetex, gl_FragCoord.xy / 512.0).b;
     float ao = AmbientOcclusion(blueNoise);
 
     #ifdef DISTANT_HORIZONS
-    float z = texture2D(depthtex0, texCoord.xy).r;
+    float z = texture(depthtex0, texCoord.xy).r;
     if (z == 1.0) {
         ao = DHAmbientOcclusion(blueNoise);
     }

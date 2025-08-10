@@ -3,7 +3,7 @@ BSL Shaders v10 Series by Capt Tatsu
 https://capttatsu.com 
 */ 
 
-#version 120 
+#version 150  
 
 #extension GL_ARB_shader_texture_lod : enable
 
